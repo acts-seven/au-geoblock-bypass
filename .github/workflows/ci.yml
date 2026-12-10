@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-and-package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Syntax-check service worker and status page
+        run: |
+          node --check background.js
+          node --check status.js
+
+      - name: Validate JSON files and manifest
+        run: |
+          node -e '
+            const fs = require("fs");
+            const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
+            if (manifest.manifest_version !== 3) throw new Error("manifest_version must be 3");
+            for (const p of ["proxy", "storage", "alarms"]) {
+              if (!manifest.permissions.includes(p)) throw new Error("missing permission: " + p);
+            }
+            if (!fs.existsSync(manifest.background.service_worker)) throw new Error("service_worker missing on disk");
+            JSON.parse(fs.readFileSync("domains.json", "utf8"));
+            JSON.parse(fs.readFileSync("proxies.json", "utf8"));
+            console.log("manifest OK:", manifest.name, manifest.version);
+          '
+
+      - name: Package release zip
+        run: |
+          VERSION=$(node -p "require('./manifest.json').version")
+          rm -f dist/*.zip
+          zip -q "dist/au-geoblock-bypass-$VERSION.zip" manifest.json background.js status.html status.js domains.json proxies.json README.md LICENSE
+          unzip -l "dist/au-geoblock-bypass-$VERSION.zip"
+
+      - name: Upload release artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: au-geoblock-bypass
+          path: dist/au-geoblock-bypass-*.zip
