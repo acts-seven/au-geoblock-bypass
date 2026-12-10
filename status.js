@@ -15,7 +15,7 @@
 
   let st = {};
   try {
-    st = await chrome.storage.local.get(['liveChain', 'proxyStatus', 'lastHealthAt', 'lastSweepAt', 'sweepFound', 'lastIp', 'lastIpAU', 'appliedAt']);
+    st = await chrome.storage.local.get(['liveChain', 'proxyStatus', 'lastHealthAt', 'lastSweepAt', 'sweepFound', 'lastIp', 'lastIpAU', 'lastIpAt', 'appliedAt']);
   } catch (e) { log('storage.get failed: ' + e); }
 
   // force re-apply (also proves the service worker is alive)
@@ -75,15 +75,24 @@
   setLine('h2', 'Auto-sweep (refills when ready < 2): last: ' + ago(st.lastSweepAt) + (st.sweepFound != null ? ' (found ' + st.sweepFound + ' new proxies)' : ''), true);
   log('storage: chain=' + chain.length + ' ready=' + ready + ' lastHealth=' + ago(st.lastHealthAt) + ' lastSweep=' + ago(st.lastSweepAt) + ' lastIp=' + (st.lastIp || '?'));
 
-  // visible IP through the current chain
-  try {
-    const r = await fetch('https://api.ipify.org', { cache: 'no-store' });
-    const ip = (await r.text()).trim();
-    setLine('t1', 'Visible IP through chain: ' + ip + ' — ' + (isAU(ip) ? 'AU = still blocked (sweep will top up)' : 'non-AU = working'), !isAU(ip));
-    log('visible IP: ' + ip);
-  } catch (e) {
-    setLine('t1', 'Visible IP: fetch failed (' + e + ')', false);
-    log('ipify failed: ' + e);
+  // visible IP through the current chain. Primary source: the service
+  // worker probes this through the live chain every minute (stored lastIp).
+  // The direct fetch is a first-run fallback only — Chrome's address-space
+  // check can block proxied cross-origin reads from this page (CORS console
+  // error) while the SW's own probe is unaffected.
+  if (st.lastIp) {
+    setLine('t1', 'Visible IP through chain: ' + st.lastIp + ' — ' + (isAU(st.lastIp) ? 'AU = still blocked (sweep will top up)' : 'non-AU = working') + ' (checked ' + ago(st.lastIpAt) + ')', !isAU(st.lastIp));
+    log('visible IP: ' + st.lastIp);
+  } else {
+    try {
+      const r = await fetch('https://api.ipify.org', { cache: 'no-store' });
+      const ip = (await r.text()).trim();
+      setLine('t1', 'Visible IP through chain: ' + ip + ' — ' + (isAU(ip) ? 'AU = still blocked (sweep will top up)' : 'non-AU = working'), !isAU(ip));
+      log('visible IP: ' + ip);
+    } catch (e) {
+      setLine('t1', 'Visible IP: no data yet (first run)', false);
+      log('ipify fallback failed: ' + e);
+    }
   }
 
   // buttons

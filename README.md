@@ -1,11 +1,11 @@
 # AU Geoblock Bypass
 
 ![CI](https://img.shields.io/github/actions/workflow/status/acts-seven/au-geoblock-bypass/ci.yml)
-![Version](https://img.shields.io/badge/version-1.0.15-blue)
+![Version](https://img.shields.io/badge/version-1.0.16-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
 A Chrome extension (Manifest V3) that automatically bypasses IP-based geoblocking
-for the sites you list. Some services (RedGIFs is the classic example) detect your
+for the sites you list. Some services (RedGIFs and Hypnotube are classic examples) detect your
 IP and serve a degraded "lite" page — or block you outright — when you're in a
 region like Australia. This extension routes **only** the domains you list through
 a self-maintaining chain of free, non-AU proxies. Everything else you browse stays
@@ -66,7 +66,7 @@ the chain within a minute or two.
 | Source | What you get |
 | --- | --- |
 | [Releases](https://github.com/acts-seven/au-geoblock-bypass/releases) | Prebuilt, versioned zip — the recommended download |
-| [`dist/au-geoblock-bypass-1.0.15.zip`](dist/au-geoblock-bypass-1.0.15.zip) | The same zip, checked into the repo |
+| [`dist/au-geoblock-bypass-1.0.16.zip`](dist/au-geoblock-bypass-1.0.15.zip) | The same zip, checked into the repo |
 | CI artifact (latest `main` build) | `gh run download --repo acts-seven/au-geoblock-bypass -n au-geoblock-bypass -d dist` |
 | This repository | Install from source (options below) |
 
@@ -119,8 +119,9 @@ Every minute the service worker, in turn:
 
 ## Privacy
 
-- Permissions: `proxy`, `storage`, `alarms` only. No network permission, no
-  cookies access, no analytics, no external accounts.
+- Permissions: `proxy`, `storage`, `alarms`, plus host access to the two
+  ipify probe endpoints only. No broad network permission, no cookies access,
+  no analytics, no external accounts.
 - Outbound requests the extension itself makes: `api.ipify.org` (IP checks),
   `raw.githubusercontent.com` (free-proxy lists, only when topping the chain up),
   and the blocked site's own host (once per candidate, during a sweep).
