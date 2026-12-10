@@ -11,8 +11,9 @@ a self-maintaining chain of free, non-AU proxies. Everything else you browse sta
 
 - **Proxies only what's blocked.** A PAC script sends just the domains in
   [`domains.json`](domains.json) through the chain; every other request goes direct.
-- **Health-checks every proxy every minute.** Each proxy is tested by routing a
-  test host through it and requiring a non-AU exit IP.
+- **Health-checks every proxy every minute.** Each proxy must return a non-AU
+  exit IP and complete a timed page fetch of a blocked site — the bulk probe
+  catches proxies that answer small requests but stall on real traffic.
 - **Rotates automatically.** Working proxies float to the front of the chain,
   sorted by latency; dead ones sink to the back, where the PAC fall-through still
   uses them if a front proxy dies mid-check. The PAC is re-applied the moment the
@@ -30,7 +31,7 @@ Works in Chrome and any Chromium browser, via *Load unpacked* (Developer mode).
 **Option A — drag and drop (any OS):**
 
 1. Get the folder: GitHub's **Download ZIP** (unzip it) or a prebuilt
-   [`dist/au-geoblock-bypass-1.0.14.zip`](dist/).
+   [`dist/au-geoblock-bypass-1.0.15.zip`](dist/).
 2. Open `chrome://extensions`.
 3. Toggle **Developer mode** (top right).
 4. Click **Load unpacked** and select the unzipped folder.
@@ -59,7 +60,9 @@ that.
 Every minute the service worker, in turn:
 
 1. Temporarily points **only** the test host (`api.ipify.org`) at one proxy,
-   fetches it, and requires a non-AU IP back.
+   fetches it, and requires a non-AU IP back — then times a real fetch of the
+   blocked site through the same proxy, so "ready" means it can actually serve
+   pages, not just answer a one-line request.
 2. Re-sorts the chain — fastest working proxy first, dead ones last.
 3. Re-applies the PAC if the order changed.
 4. Probes the visible IP through the live chain and stores it (shown on the status page).

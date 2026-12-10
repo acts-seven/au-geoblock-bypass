@@ -100,9 +100,10 @@ async function getLiveChain() {
   return [];
 }
 
+function rankMs(p, status) { return status[p].bulkMs != null ? status[p].bulkMs : (status[p].ms || 0); }
 function aliveSorted(chain, status) {
   return chain.filter(p => status[p] && status[p].ok)
-    .sort((a, b) => (status[a].ms || 0) - (status[b].ms || 0));
+    .sort((a, b) => rankMs(a, status) - rankMs(b, status));
 }
 
 function orderChain(chain, status) {
@@ -133,8 +134,10 @@ async function testProxy(p, domains, mainChain, testHosts) {
   } catch (e) {}
   res.ms = Date.now() - t0;
   if (res.ok && testHosts === SWEEP_TEST_HOSTS) {
-    // redgifs is routed to the candidate too (it's in testHosts): it must be reachable
-    try { await fetchT('https://www.redgifs.com/', REDGIFS_MS, { mode: 'no-cors' }); }
+    // redgifs is routed to the candidate too (it's in testHosts): the timed homepage
+    // fetch is the bulk transfer that small ipify GETs miss — stalled proxies fail or rank last
+    const bt = Date.now();
+    try { await fetchT('https://www.redgifs.com/', REDGIFS_MS, { mode: 'no-cors' }); res.bulkMs = Date.now() - bt; }
     catch (e) { res.ok = false; }
   }
   return res;
@@ -152,7 +155,7 @@ async function probeChainIp() {
 
 // ---------- minute-by-minute health cycle ----------
 
-const CYCLE_LIMIT_MS = 100000;
+const CYCLE_LIMIT_MS = 180000;
 
 async function stage(s) {
   try { await chrome.storage.local.set({ healthStage: s, healthStageAt: new Date().toISOString() }); } catch (e) {}
@@ -173,8 +176,8 @@ async function healthCycle() {
       if (Date.now() > deadline) { await stage('watchdog: stopping at ' + i); break; }
       await stage('test ' + i + '/' + chain.length);
       const main = chainStr(aliveSorted(chain, status).length ? aliveSorted(chain, status) : chain);
-      const r = await testProxy(p, domains, main, TEST_HOSTS);
-      status[p] = { ok: r.ok, ip: r.ip || '', ms: r.ms, at: new Date().toISOString() };
+      const r = await testProxy(p, domains, main, SWEEP_TEST_HOSTS);
+      status[p] = { ok: r.ok, ip: r.ip || '', ms: r.ms, bulkMs: r.bulkMs, at: new Date().toISOString() };
     }
     const ordered = orderChain(chain, status);
     if (JSON.stringify(ordered) !== JSON.stringify(st.liveChain || [])) {
@@ -225,7 +228,7 @@ async function doSweep() {
     for (const p of cands) {
       const r = await testProxy(p, domains, baseChain, SWEEP_TEST_HOSTS);
       if (r.ok) {
-        status[p] = { ok: true, ip: r.ip || '', ms: r.ms, at: new Date().toISOString() };
+        status[p] = { ok: true, ip: r.ip || '', ms: r.ms, bulkMs: r.bulkMs, at: new Date().toISOString() };
         found.push(p);
         if (found.length >= SWEEP_WANT) break;
       }

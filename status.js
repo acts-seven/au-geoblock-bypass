@@ -66,9 +66,9 @@
     const s = ps[p] || {};
     rows += '<tr class="' + (s.ok ? 'ok' : 'bad') + '"><td>' + (i + 1) + '</td><td>' + p +
       '</td><td>' + (s.ok ? 'OK' : 'down') + '</td><td>' + (s.ip || '—') +
-      '</td><td>' + (s.ms != null ? s.ms + ' ms' : '—') + '</td><td>' + ago(s.at) + '</td></tr>';
+      '</td><td>' + (s.bulkMs != null ? (s.bulkMs / 1000).toFixed(1) + 's' : (s.ms != null ? s.ms + ' ms' : '—')) + '</td><td>' + ago(s.at) + '</td></tr>';
   });
-  el('pt').innerHTML = '<tr><th>rank</th><th>proxy (top = used first)</th><th>status</th><th>exit IP</th><th>latency</th><th>checked</th></tr>'
+  el('pt').innerHTML = '<tr><th>rank</th><th>proxy (top = used first)</th><th>status</th><th>exit IP</th><th>probe</th><th>checked</th></tr>'
     + (rows || '<tr><td colspan="6">no chain yet</td></tr>');
 
   setLine('h1', 'Health checks: every 1 min, working proxies float to the top — last: ' + ago(st.lastHealthAt), true);

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "AU Geoblock Bypass",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "description": "Routes sites that geoblock Australia (RedGIFs Lite etc.) through a non-AU proxy chain. Everything else stays direct.",
   "permissions": [
     "proxy",
