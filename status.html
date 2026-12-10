@@ -1,0 +1,28 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>AU Geoblock Bypass — status</title>
+<style>
+body{font:13px ui-monospace,Menlo,monospace;background:#111;color:#eee;margin:24px;max-width:780px}
+.ok{color:#6f6}.bad{color:#f66}
+pre{background:#222;padding:12px;white-space:pre-wrap}
+button{font:13px ui-monospace,Menlo,monospace;background:#333;color:#eee;border:1px solid #555;border-radius:6px;padding:6px 14px;cursor:pointer;margin:4px 8px 4px 0}
+table{border-collapse:collapse;margin:10px 0;width:100%}
+td,th{border:1px solid #333;padding:4px 8px;text-align:left}
+th{color:#999}
+h2{margin-bottom:4px}
+.sub{color:#888;font-size:12px;margin-bottom:12px}
+</style>
+</head><body>
+<h2>AU Geoblock Bypass</h2>
+<div class="sub">Self-maintaining: checks every proxy every minute, reorders the chain automatically (fastest working first), and refills it on its own when fewer than 2 are ready. Nothing to do manually.</div>
+<div id="proxy">Checking proxy…</div>
+<div id="ready">Checking proxies…</div>
+<div id="t1">Checking visible IP…</div>
+<div id="t2">Checking service worker…</div>
+<div id="h1"></div>
+<div id="h2"></div>
+<table id="pt"></table>
+<button id="reapply">Reapply PAC now</button>
+<button id="sweep">Run sweep now</button>
+<pre id="pac"></pre>
+<script src="status.js"></script>
+</body></html>
